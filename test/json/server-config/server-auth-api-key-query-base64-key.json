@@ -1,0 +1,19 @@
+{
+    "$schema": "../../../schema/server-config.schema.json",
+    "server": {
+        "host": "https://mygisserver.example.com",
+        "serverAuthn": {
+            "type": "api-key",
+            "transport": "query",
+            "name": "authkey",
+            "apiKey": "ab+c/d=="
+        },
+        "services": [
+            {
+                "path": "/path/to/wms",
+                "type": "WMS",
+                "policy-ref": "policies-wms"
+            }
+        ]
+    }
+}

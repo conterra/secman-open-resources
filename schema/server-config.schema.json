@@ -204,8 +204,11 @@
                         }
                     },
                     "then": {
-                        "not": {
-                            "required": ["name"]
+                        "properties": {
+                            "name": {
+                                "not": {},
+                                "errorMessage": "`name` is not allowed for transport `bearer`"
+                            }
                         }
                     }
                 },
@@ -223,11 +226,11 @@
                         "properties": {
                             "name": {
                                 "pattern": "^(\\$\\{[^}]+\\}|[A-Za-z0-9._-]+)$",
-                                "patternErrorMessage": "For transport `query` the name must only contain the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`. The use of environment variables is allowed. Example: `${test.parameterName}`"
+                                "patternErrorMessage": "For transport `query` the name must only contain the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-` or be a placeholder such as `${test.parameterName}`."
                             },
                             "apiKey": {
                                 "pattern": "^(\\$\\{[^}]+\\}|[A-Za-z0-9._-]+)$",
-                                "patternErrorMessage": "For transport `query` the apiKey must only contain the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`. The use of environment variables is allowed. Example: `${test.apiKey}`"
+                                "patternErrorMessage": "For transport `query` the apiKey must only contain the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-` or be a placeholder such as `${test.apiKey}`. Standard Base64 keys (containing `+`, `/` or `=`) are not allowed here, use transport `header` or `bearer` instead."
                             }
                         }
                     }

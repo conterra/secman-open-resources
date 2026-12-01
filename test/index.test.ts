@@ -96,7 +96,7 @@ describe("server-config.schema.json", function () {
     it("should not accept serverAuth with invalid type", function () {
         const result = validateServer(getJson("./json/server-config/server-auth-invalid-type.json"));
         expect(getErrors(result)).toMatchInlineSnapshot(
-            `""type" property must be equal to one of the allowed values: "none", "basic""`
+            `""type" property must be equal to one of the allowed values: "none", "basic", "api-key""`
         );
     });
     it("should accept serverAuth type none", function () {
@@ -106,6 +106,84 @@ describe("server-config.schema.json", function () {
     it("should not accept serverAuth type none with username", function () {
         const result = validateServer(getJson("./json/server-config/server-auth-none-with-username.json"));
         expect(getErrors(result)).toMatchInlineSnapshot(`"Property "username" is not expected to be here"`);
+    });
+    it("should accept serverAuth api-key header", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-header.json"));
+        expect(result.valid).toBe(true);
+    });
+    it("should accept serverAuth api-key bearer", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-bearer.json"));
+        expect(result.valid).toBe(true);
+    });
+    it("should accept serverAuth api-key query", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-query.json"));
+        expect(result.valid).toBe(true);
+    });
+    it("should accept serverAuth api-key query with placeholders", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-query-placeholder.json"));
+        expect(result.valid).toBe(true);
+    });
+    it("should not accept serverAuth api-key header without name", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-header-missing-name.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(`""serverAuthn" property must have required property "name""`);
+    });
+    it("should not accept serverAuth api-key query without name", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-query-missing-name.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(`""serverAuthn" property must have required property "name""`);
+    });
+    it("should not accept serverAuth api-key bearer with name", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-bearer-with-name.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(`""name" property must not be valid"`);
+    });
+    it("should not accept serverAuth api-key missing apiKey", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-missing-api-key.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(
+            `""serverAuthn" property must have required property "apiKey""`
+        );
+    });
+    it("should not accept serverAuth api-key empty apiKey", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-empty-api-key.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(`""apiKey" property must not have fewer than 1 characters"`);
+    });
+    it("should not accept serverAuth api-key missing transport", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-missing-transport.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(
+            `""serverAuthn" property must have required property "transport""`
+        );
+    });
+    it("should not accept serverAuth api-key unknown transport", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-unknown-transport.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(
+            `""transport" property must be equal to one of the allowed values: "header", "bearer", "query""`
+        );
+    });
+    it("should not accept serverAuth api-key uppercase transport", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-uppercase-transport.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(
+            `""transport" property must be equal to one of the allowed values: "header", "bearer", "query""`
+        );
+    });
+    it("should not accept serverAuth api-key uppercase type", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-uppercase-type.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(
+            `""type" property must be equal to one of the allowed values: "none", "basic", "api-key""`
+        );
+    });
+    it("should not accept serverAuth api-key query with invalid name", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-query-invalid-name.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(
+            `""name" property must match pattern "^(\\$\\{[^}]+\\}|[A-Za-z0-9._-]+)$""`
+        );
+    });
+    it("should not accept serverAuth api-key query with Base64 apiKey", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-query-base64-key.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(
+            `""apiKey" property must match pattern "^(\\$\\{[^}]+\\}|[A-Za-z0-9._-]+)$""`
+        );
+    });
+    it("should not accept serverAuth api-key additional attributes", function () {
+        const result = validateServer(getJson("./json/server-config/server-auth-api-key-additional-property.json"));
+        expect(getErrors(result)).toMatchInlineSnapshot(`"Property "test" is not expected to be here"`);
     });
     it("should not accept an empty services array", function () {
         const result = validateServer(getJson("./json/server-config/services-empty-array.json"));
