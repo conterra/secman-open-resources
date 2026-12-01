@@ -93,9 +93,9 @@
             "properties": {
                 "type": {
                     "type": "string",
-                    "enum": ["none", "basic"],
+                    "enum": ["none", "basic", "api-key"],
                     "description": "Declares the type of the authentication.",
-                    "markdownEnumDescriptions": ["No Authentication", "HTTP Basic Authentication"]
+                    "markdownEnumDescriptions": ["No Authentication", "HTTP Basic Authentication", "API key authentication, sent as HTTP header, bearer token or query parameter"]
                 }
             }
         },
@@ -109,10 +109,13 @@
                 },
                 {
                     "$ref": "#/definitions/serverAuthn-type-basic"
+                },
+                {
+                    "$ref": "#/definitions/serverAuthn-type-api-key"
                 }
             ],
             "errorMessage": {
-                "discriminator": "\"type\" must be one of \"basic\" or \"none\""
+                "discriminator": "\"type\" must be one of \"api-key\", \"basic\" or \"none\""
             }
         },
         "serverAuthn-type-none": {
@@ -146,6 +149,90 @@
                     "minLength": 1
                 }
             }
+        },
+        "serverAuthn-type-api-key": {
+            "type": "object",
+            "required": ["type", "transport", "apiKey"],
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "api-key"
+                },
+                "transport": {
+                    "type": "string",
+                    "description": "Declares how the API key is sent to the target server.",
+                    "enum": ["header", "bearer", "query"],
+                    "markdownEnumDescriptions": [
+                        "The API key is sent in the HTTP header given by `name`.",
+                        "The API key is sent as a bearer token in the `Authorization` header. `name` must not be set.",
+                        "The API key is sent as the query parameter given by `name`. `name` and the API key may only contain the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`."
+                    ]
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Name of the HTTP header (transport `header`) or of the query parameter (transport `query`) that carries the API key. Required for transports `header` and `query`, not allowed for transport `bearer`.",
+                    "minLength": 1
+                },
+                "apiKey": {
+                    "type": "string",
+                    "markdownDescription": "API key sent to the target server in plain text.\n\n**NOTE:** We recommend referencing environment properties or application properties here to keep the actual key hidden. Example: `${secured.server.apiKey}`.",
+                    "minLength": 1
+                }
+            },
+            "allOf": [
+                {
+                    "if": {
+                        "required": ["transport"],
+                        "properties": {
+                            "transport": {
+                                "const": "header"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": ["name"]
+                    }
+                },
+                {
+                    "if": {
+                        "required": ["transport"],
+                        "properties": {
+                            "transport": {
+                                "const": "bearer"
+                            }
+                        }
+                    },
+                    "then": {
+                        "not": {
+                            "required": ["name"]
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "required": ["transport"],
+                        "properties": {
+                            "transport": {
+                                "const": "query"
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": ["name"],
+                        "properties": {
+                            "name": {
+                                "pattern": "^(\\$\\{[^}]+\\}|[A-Za-z0-9._-]+)$",
+                                "patternErrorMessage": "For transport `query` the name must only contain the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`. The use of environment variables is allowed. Example: `${test.parameterName}`"
+                            },
+                            "apiKey": {
+                                "pattern": "^(\\$\\{[^}]+\\}|[A-Za-z0-9._-]+)$",
+                                "patternErrorMessage": "For transport `query` the apiKey must only contain the characters `A-Z`, `a-z`, `0-9`, `.`, `_` and `-`. The use of environment variables is allowed. Example: `${test.apiKey}`"
+                            }
+                        }
+                    }
+                }
+            ]
         }
     }
 }
